@@ -8,7 +8,7 @@ permissions:
   contents: write
 jobs:
   train:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -59,8 +59,8 @@ jobs:
             exit 1
           fi
           echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
-          docker tag sml-steam:${{ github.sha }} "$DOCKERHUB_USERNAME/sml-steam:${{ github.sha }}"
-          docker tag sml-steam:${{ github.sha }} "$DOCKERHUB_USERNAME/sml-steam:latest"
-          docker push "$DOCKERHUB_USERNAME/sml-steam:${{ github.sha }}"
-          docker push "$DOCKERHUB_USERNAME/sml-steam:latest"
+          docker tag sml-steam:${{ github.sha }} "$DOCKERHUB_USERNAME/smsml-digits:${{ github.sha }}"
+          docker tag sml-steam:${{ github.sha }} "$DOCKERHUB_USERNAME/smsml-digits:latest"
+          docker push "$DOCKERHUB_USERNAME/smsml-digits:${{ github.sha }}"
+          docker push "$DOCKERHUB_USERNAME/smsml-digits:latest"
           docker logout
