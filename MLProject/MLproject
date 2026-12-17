@@ -3,6 +3,6 @@ python_env: python_env.yaml
 entry_points:
   main:
     parameters:
-      data: {type: path, default: dataset_preprocessing}
+      data: {type: str, default: dataset_preprocessing}
       output: {type: str, default: training_output}
     command: 'python modelling.py --data "{data}" --output "{output}" --experiment SML-CI-Muhammad-Habib-Rafi'
