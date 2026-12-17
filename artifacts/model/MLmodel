@@ -14,9 +14,9 @@ flavors:
     serialization_format: cloudpickle
     sklearn_version: 1.5.2
 mlflow_version: 2.19.0
-model_size_bytes: 1422642
-model_uuid: 6a9b446c91924a58bf47cec7fdbfa9f1
-run_id: ef7092d19e8d4691b4b4de29bb048e52
+model_size_bytes: 1422426
+model_uuid: a237c7b78ef343b4b0e3c25d76b74e0f
+run_id: 35483510bc024a2788bf87bbb4660635
 saved_input_example_info:
   artifact_path: input_example.json
   pandas_orient: split
@@ -26,4 +26,4 @@ signature:
   inputs: '[{"type": "string", "name": "text", "required": true}]'
   outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "int64", "shape": [-1]}}]'
   params: null
-utc_time_created: '2026-12-17 21:30:21.830898'
+utc_time_created: '2026-12-17 21:40:39.346271'
