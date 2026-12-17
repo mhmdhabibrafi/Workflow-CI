@@ -1,0 +1,22 @@
+{
+  "accuracy": 0.8725452445128995,
+  "precision": 0.8825554705432288,
+  "recall": 0.8666416228399699,
+  "f1": 0.8745261561789234,
+  "macro_f1": 0.8725134693257683,
+  "roc_auc": 0.9454330920342826,
+  "training_accuracy": 0.927993839045052,
+  "training_precision": 0.9355961705831157,
+  "training_recall": 0.9230438982505098,
+  "training_f1": 0.9292776487114377,
+  "training_macro_f1": 0.9279701034189717,
+  "training_roc_auc": 0.9776071758423744,
+  "validation_macro_f1": 0.8690655547119674,
+  "training_seconds": 16.50980556499985,
+  "train_rows": 18179,
+  "validation_rows": 2597,
+  "test_rows": 5194,
+  "run_id": "ef7092d19e8d4691b4b4de29bb048e52",
+  "model_uri": "runs:/ef7092d19e8d4691b4b4de29bb048e52/model",
+  "tracking_uri": "file:/home/runner/work/Workflow-CI/Workflow-CI/mlruns"
+}

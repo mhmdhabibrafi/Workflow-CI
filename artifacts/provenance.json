@@ -1,0 +1,9 @@
+{
+  "python": "3.12.7",
+  "mlflow": "2.19.0",
+  "data_sha256": {
+    "train.csv": "93f8274cbdfe5c1fbda48046a275a242eb4e3e03435e5e4dc113101fabfbff75",
+    "test.csv": "b4541c8c2e785e8403629bd2721c86ec606d4b380d81b5b08a3b7d413f805aac",
+    "validation.csv": "ec10244c93fda24a1be70ad8c7119505724557bb1272b51a6a9f5a4c03e0c86b"
+  }
+}
