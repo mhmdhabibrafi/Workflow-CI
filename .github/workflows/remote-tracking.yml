@@ -1,4 +1,4 @@
-name: MLflow remote tracking on DagsHub
+name: MLflow remote tracking on self-hosted server
 on:
   workflow_dispatch:
 permissions:
@@ -17,11 +17,11 @@ jobs:
       - name: Train and manually log tuning to actual remote server
         working-directory: MLProject
         env:
-          MLFLOW_TRACKING_URI: https://dagshub.com/mhmdhabibrafi/SMSML-Digits.mlflow
-          MLFLOW_TRACKING_USERNAME: mhmdhabibrafi
-          MLFLOW_TRACKING_PASSWORD: ${{ secrets.DAGSHUB_TOKEN }}
+          MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI }}
+          MLFLOW_TRACKING_USERNAME: ${{ secrets.MLFLOW_TRACKING_USERNAME }}
+          MLFLOW_TRACKING_PASSWORD: ${{ secrets.MLFLOW_TRACKING_PASSWORD }}
         run: |
-          test -n "$MLFLOW_TRACKING_PASSWORD" || { echo '::error::Configure DAGSHUB_TOKEN repository secret'; exit 1; }
+          test -n "$MLFLOW_TRACKING_URI" && test -n "$MLFLOW_TRACKING_USERNAME" && test -n "$MLFLOW_TRACKING_PASSWORD" || { echo '::error::Configure MLFLOW_TRACKING_URI, MLFLOW_TRACKING_USERNAME and MLFLOW_TRACKING_PASSWORD repository secrets'; exit 1; }
           python modelling.py --output remote_output --experiment SML-Remote-Muhammad-Habib-Rafi
       - uses: actions/upload-artifact@v4
         with:

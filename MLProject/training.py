@@ -16,13 +16,15 @@ import mlflow.sklearn
 import pandas as pd
 from mlflow.models import infer_signature
 from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.compose import ColumnTransformer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import ConfusionMatrixDisplay, accuracy_score, classification_report, f1_score, precision_score, recall_score, roc_auc_score, RocCurveDisplay
 from sklearn.pipeline import Pipeline
 
 
 def pipeline(c=1.0, ngram=1):
-    return Pipeline([('tfidf',TfidfVectorizer(max_features=30000,min_df=2,ngram_range=(1,ngram),sublinear_tf=True)),('classifier',LogisticRegression(C=c,class_weight='balanced',max_iter=1000,random_state=42))])
+    features=ColumnTransformer([('tfidf',TfidfVectorizer(max_features=30000,min_df=2,ngram_range=(1,ngram),sublinear_tf=True),'text')])
+    return Pipeline([('features',features),('classifier',LogisticRegression(C=c,class_weight='balanced',max_iter=1000,random_state=42))])
 
 
 def metrics(y,pred,prob):
@@ -55,22 +57,22 @@ def main(tuning=False):
             if tuning:
                 with mlflow.start_run(run_name=f'C={c}-ngram={ngram}',nested=True):
                     mlflow.log_params({'C':c,'ngram_max':ngram,'max_features':30000,'seed':42})
-                    model.fit(train.text.tolist(),train.label)
-                    score=f1_score(val.label,model.predict(val.text.tolist()),average='macro')
+                    model.fit(train[['text']],train.label)
+                    score=f1_score(val.label,model.predict(val[['text']]),average='macro')
                     mlflow.log_metric('validation_macro_f1',score)
             else:
-                model.fit(train.text.tolist(),train.label)
-                score=f1_score(val.label,model.predict(val.text.tolist()),average='macro')
+                model.fit(train[['text']],train.label)
+                score=f1_score(val.label,model.predict(val[['text']]),average='macro')
             candidates.append({'C':c,'ngram_max':ngram,'validation_macro_f1':score})
             if score>best_score:
                 best,best_score=model,score
-        pred=best.predict(test.text.tolist()); prob=best.predict_proba(test.text.tolist())[:,1]
+        pred=best.predict(test[['text']]); prob=best.predict_proba(test[['text']])[:,1]
         result=metrics(test.label,pred,prob)
         result.update(validation_macro_f1=float(best_score),training_seconds=time.perf_counter()-started,train_rows=len(train),validation_rows=len(val),test_rows=len(test))
         mlflow.log_metrics(result)
         if tuning:
-            mlflow.log_params({'C':best.named_steps['classifier'].C,'ngram_max':best.named_steps['tfidf'].ngram_range[1],'max_features':30000,'seed':42,'selection':'validation_macro_f1'})
-            mlflow.sklearn.log_model(best,'model',signature=infer_signature(train.text.head(5).tolist(),best.predict(train.text.head(5).tolist())),input_example=train.text.head(3).tolist(),pip_requirements=['mlflow==2.19.0','scikit-learn==1.5.2','pandas==2.2.3','numpy==1.26.4','cloudpickle==3.1.0'])
+            mlflow.log_params({'C':best.named_steps['classifier'].C,'ngram_max':best.named_steps['features'].named_transformers_['tfidf'].ngram_range[1],'max_features':30000,'seed':42,'selection':'validation_macro_f1'})
+            mlflow.sklearn.log_model(best,'model',signature=infer_signature(train[['text']].head(5),best.predict(train[['text']].head(5))),input_example=train[['text']].head(3),pip_requirements=['mlflow==2.19.0','scikit-learn==1.5.2','pandas==2.2.3','numpy==1.26.4','cloudpickle==3.1.0'])
         ConfusionMatrixDisplay.from_predictions(test.label,pred,display_labels=['Tidak rekomendasi','Rekomendasi'])
         plt.tight_layout(); plt.savefig(out/'confusion_matrix.png'); plt.close()
         RocCurveDisplay.from_predictions(test.label,prob)

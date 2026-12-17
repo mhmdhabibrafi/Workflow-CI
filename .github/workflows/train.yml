@@ -21,7 +21,7 @@ jobs:
       - name: Train through MLflow Project
         env:
           MLFLOW_TRACKING_URI: 'file:${{ github.workspace }}/mlruns'
-        run: mlflow run MLProject --env-manager=local
+        run: mlflow run MLProject --env-manager=local --experiment-name SML-CI-Muhammad-Habib-Rafi
       - name: Save exact trained artifacts in repository
         run: |
           mkdir -p artifacts
@@ -46,7 +46,7 @@ jobs:
             if curl --fail http://127.0.0.1:5001/ping; then break; fi
             sleep 2
           done
-          curl --fail http://127.0.0.1:5001/invocations -H 'Content-Type: application/json' -d '{"inputs":["I love building cities and this game is excellent"]}'
+          curl --fail http://127.0.0.1:5001/invocations -H 'Content-Type: application/json' -d '{"dataframe_records":[{"text":"I love building cities and this game is excellent"}]}'
           docker logs sml-smoke
           docker stop sml-smoke
       - name: Publish to Docker Hub
