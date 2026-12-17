@@ -1,0 +1,26 @@
+{
+  "source_sha256": "122cb61c15c5746a388d01000e8952b665de190e7ddcb7a055610e185a984de4",
+  "raw_rows": 30031,
+  "clean_rows": 25970,
+  "discarded_rows": 4061,
+  "seed": 42,
+  "target": "Steam recommendation voted_up",
+  "overlap_count": 0,
+  "splits": {
+    "train": {
+      "rows": 18179,
+      "class_0": 8862,
+      "class_1": 9317
+    },
+    "validation": {
+      "rows": 2597,
+      "class_0": 1266,
+      "class_1": 1331
+    },
+    "test": {
+      "rows": 5194,
+      "class_0": 2532,
+      "class_1": 2662
+    }
+  }
+}

@@ -1,0 +1,66 @@
+name: Train MLflow Project and publish model
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['artifacts/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.7'
+          cache: pip
+          cache-dependency-path: MLProject/requirements.txt
+      - name: Install dependencies
+        run: pip install -r MLProject/requirements.txt
+      - name: Train through MLflow Project
+        env:
+          MLFLOW_TRACKING_URI: 'file:${{ github.workspace }}/mlruns'
+        run: mlflow run MLProject --env-manager=local
+      - name: Save exact trained artifacts in repository
+        run: |
+          mkdir -p artifacts
+          cp -r MLProject/training_output/. artifacts/
+          printf '%s\n' "$GITHUB_SHA" > artifacts/source_commit.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add artifacts
+          git diff --cached --quiet || git commit -m 'Save trained MLflow model and evaluation [skip ci]'
+          git push
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trained-model-and-evaluation
+          path: artifacts/
+          retention-days: 30
+      - name: Build image using MLflow
+        run: mlflow models build-docker -m artifacts/model -n sml-steam:${{ github.sha }} --env-manager local
+      - name: Smoke test built image
+        run: |
+          docker run -d --name sml-smoke -p 5001:8080 sml-steam:${{ github.sha }}
+          for attempt in $(seq 1 60); do
+            if curl --fail http://127.0.0.1:5001/ping; then break; fi
+            sleep 2
+          done
+          curl --fail http://127.0.0.1:5001/invocations -H 'Content-Type: application/json' -d '{"inputs":["I love building cities and this game is excellent"]}'
+          docker logs sml-smoke
+          docker stop sml-smoke
+      - name: Publish to Docker Hub
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [ -z "$DOCKERHUB_USERNAME" ] || [ -z "$DOCKERHUB_TOKEN" ]; then
+            echo '::error::Docker Hub authentication required: configure DOCKERHUB_USERNAME and DOCKERHUB_TOKEN repository secrets.'
+            exit 1
+          fi
+          echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+          docker tag sml-steam:${{ github.sha }} "$DOCKERHUB_USERNAME/sml-steam:${{ github.sha }}"
+          docker tag sml-steam:${{ github.sha }} "$DOCKERHUB_USERNAME/sml-steam:latest"
+          docker push "$DOCKERHUB_USERNAME/sml-steam:${{ github.sha }}"
+          docker push "$DOCKERHUB_USERNAME/sml-steam:latest"
+          docker logout
