@@ -1,0 +1,8 @@
+name: sml-python3127
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12.7
+  - pip=24.3.1
+  - pip:
+      - -r requirements.txt
